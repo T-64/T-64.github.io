@@ -9,7 +9,11 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "note": "node scripts/publish.mjs note",
+    "post": "node scripts/publish.mjs post",
+    "ship": "node scripts/ship.mjs",
+    "translate": "node scripts/translate.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.3",

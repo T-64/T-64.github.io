@@ -1,0 +1,38 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import Bar from '../../components/Bar.astro';
+import { getNotes, langOf, LOCALE } from '../../posts';
+
+const notes = await getNotes();
+const day = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+
+<html lang="en">
+	<head>
+		<BaseHead title="Notes — Zhaoqing Tan" description="Shorter, more personal writing by Zhaoqing Tan: thoughts, learning German, cooking, and whatever else." />
+		<style>
+			h1 { font-size: 32px; line-height: 1.22; font-weight: 400; letter-spacing: -0.01em; margin: 0 0 14px; }
+			.about { color: var(--mute); margin-bottom: 48px; }
+			ul { list-style: none; margin: 0; padding: 0; }
+			li { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 4px 0; }
+			li .small { white-space: nowrap; }
+			.empty { color: var(--mute); }
+		</style>
+	</head>
+	<body>
+		<Bar />
+		<main class="wrap">
+			<h1>Notes</h1>
+			<p class="about">Shorter and more personal than the writing on the front page. Thoughts, things I'm learning, sometimes cooking. In whatever language it came out in.</p>
+			{notes.length === 0 && <p class="empty">Nothing here yet.</p>}
+			<ul>
+				{notes.map((n) => (
+					<li>
+						<a href={`/notes/${n.id}/`} lang={LOCALE[langOf(n)].html}>{n.data.title}</a>
+						<span class="small">{day(n.data.pubDate)}</span>
+					</li>
+				))}
+			</ul>
+		</main>
+	</body>
+</html>

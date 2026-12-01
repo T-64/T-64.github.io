@@ -1,10 +1,13 @@
 ---
+import Bar from '../components/Bar.astro';
 import BaseHead from '../components/BaseHead.astro';
 import { LINKS, SIGNATURE, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { Content as Intro } from '../copy/intro.md';
-import { getPosts } from '../posts';
+import { getNotes, getPosts, getProjects, projectHref } from '../posts';
 
 const posts = await getPosts();
+const projects = await getProjects();
+const notes = await getNotes();
 const links = LINKS.filter((l) => l.href);
 const month = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
 ---
@@ -22,16 +25,18 @@ const month = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year:
 			li .small { white-space: nowrap; }
 			.draft { font: 400 11px var(--sans); color: var(--mute); border: 1px solid var(--rule); padding: 0 4px; margin-left: 6px; vertical-align: 2px; }
 			.empty { color: var(--mute); }
+			.also { margin-top: 64px; }
 			.sign { margin-top: 88px; }
 		</style>
 	</head>
 	<body>
+		<Bar />
 		<main class="wrap">
 			<p class="name">Zhaoqing Tan</p>
 			<Intro />
 			<p class="links">{links.map((l) => <a href={l.href}>{l.label}</a>)}</p>
 
-			<h2>Writing</h2>
+			<h2 id="writing">Writing</h2>
 			{posts.length === 0 && <p class="empty">Nothing yet. Soon.</p>}
 			<ul>
 				{
@@ -46,6 +51,22 @@ const month = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year:
 					))
 				}
 			</ul>
+
+			{projects.length > 0 && (
+				<>
+					<h2 id="projects">Projects</h2>
+					<ul>
+						{projects.map((p) => (
+							<li>
+								<a href={projectHref(p)}>{p.data.title}</a>
+								<span class="small">{p.data.kind}</span>
+							</li>
+						))}
+					</ul>
+				</>
+			)}
+
+			{notes.length > 0 && <p class="also small">Also: <a href="/notes/">Notes</a>, shorter and more personal, in whatever language.</p>}
 
 			<p class="sign small">{SIGNATURE}</p>
 		</main>

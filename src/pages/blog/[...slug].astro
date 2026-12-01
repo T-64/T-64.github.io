@@ -1,84 +1,17 @@
 ---
-import { render } from 'astro:content';
-import BaseHead from '../../components/BaseHead.astro';
+import PostLayout from '../../components/PostLayout.astro';
 import { getPosts, type Post } from '../../posts';
 
 export async function getStaticPaths() {
-	const posts = await getPosts();
-	return posts.map((post) => ({ params: { slug: post.id }, props: post }));
+	const items = await getPosts();
+	return items.flatMap((item) => [
+		{ params: { slug: item.id }, props: { entry: item, main: item } },
+		// the original, when this one is a translation: /<slug>/<lang>/
+		...(item.original ? [{ params: { slug: `${item.id}/${item.original.lang}` }, props: { entry: { ...item.original.entry, data: { ...item.original.entry.data, lang: item.original.lang } }, main: item } }] : []),
+	]);
 }
-type Props = Post;
 
-const post = Astro.props;
-const { title, description, pubDate, updatedDate } = post.data;
-const { Content, headings } = await render(post);
-const toc = headings.filter((h) => h.depth === 2);
-const day = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const { entry, main } = Astro.props as { entry: Post; main: Post };
 ---
 
-<html lang="en">
-	<head>
-		<BaseHead title={`${title} — Zhaoqing Tan`} description={description} type="article" />
-		<style>
-			.home { display: inline-block; margin-bottom: 64px; text-decoration: none; }
-			.home:hover { color: var(--fg); }
-			.meta { display: block; margin-bottom: 10px; }
-			h1 { font-size: 32px; line-height: 1.22; font-weight: 400; letter-spacing: -0.01em; margin: 0 0 44px; }
-			article :global(h2) { font-size: inherit; font-weight: 700; margin: 48px 0 6px; }
-			article :global(h3) { font-size: inherit; font-weight: 400; font-style: italic; margin: 32px 0 4px; }
-			article :global(ul), article :global(ol) { padding-left: 1.2em; margin: 0 0 18px; }
-			article :global(li) { margin-bottom: 4px; }
-			.end { margin-top: 80px; }
-			@media (max-width: 560px) { h1 { font-size: 28px; } }
-
-			/* contents: only on wide screens, in the margin to the right of the text */
-			article { position: relative; }
-			article :global(h2) { scroll-margin-top: 32px; }
-			.toc { display: none; }
-			@media (min-width: 1180px) {
-				.toc { display: block; position: absolute; top: 0; bottom: 0; left: calc(100% + 56px); width: 200px; }
-				.toc nav { position: sticky; top: 104px; }
-				.toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--rule); }
-				.toc li { margin: 0; }
-				.toc a {
-					display: block; padding: 4px 0 4px 14px; margin-left: -1px; border-left: 1px solid transparent;
-					text-decoration: none; color: var(--mute); text-wrap: pretty;
-					transition: color 0.15s, border-color 0.15s;
-				}
-				.toc a:hover { color: var(--fg); }
-				.toc a.on { color: var(--fg); border-left-color: var(--fg); }
-			}
-		</style>
-	</head>
-	<body>
-		<main class="wrap">
-			<a class="home small" href="/">Zhaoqing Tan</a>
-			<article>
-				<span class="meta small">
-					{day(pubDate)}{updatedDate && <> · updated {day(updatedDate)}</>}{post.isDraft && <> · draft</>}
-				</span>
-				<h1>{title}</h1>
-				<Content />
-				{toc.length >= 3 && (
-					<aside class="toc small" aria-label="Contents">
-						<nav>
-							<ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
-						</nav>
-					</aside>
-				)}
-			</article>
-			<script>
-				// highlight the section being read
-				const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
-				const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean) as HTMLElement[];
-				const update = () => {
-					let i = 0;
-					heads.forEach((h, j) => { if (h.getBoundingClientRect().top < window.innerHeight * 0.3) i = j; });
-					links.forEach((a, j) => a.classList.toggle('on', j === i));
-				};
-				if (heads.length) { addEventListener('scroll', update, { passive: true }); update(); }
-			</script>
-			<p class="end small"><a href="/">← All writing</a></p>
-		</main>
-	</body>
-</html>
+<PostLayout post={entry} main={main} section="writing" />

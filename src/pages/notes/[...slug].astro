@@ -1,0 +1,17 @@
+---
+import PostLayout from '../../components/PostLayout.astro';
+import { getNotes, type Note } from '../../posts';
+
+export async function getStaticPaths() {
+	const items = await getNotes();
+	return items.flatMap((item) => [
+		{ params: { slug: item.id }, props: { entry: item, main: item } },
+		// the original, when this one is a translation: /<slug>/<lang>/
+		...(item.original ? [{ params: { slug: `${item.id}/${item.original.lang}` }, props: { entry: { ...item.original.entry, data: { ...item.original.entry.data, lang: item.original.lang } }, main: item } }] : []),
+	]);
+}
+
+const { entry, main } = Astro.props as { entry: Note; main: Note };
+---
+
+<PostLayout post={entry} main={main} section="notes" />

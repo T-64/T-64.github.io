@@ -1,0 +1,100 @@
+---
+// 顶栏 + 左侧抽屉，照 LessWrong 的结构做：
+// 通栏顶栏（汉堡按钮、名字、右侧深浅色切换），往下读收起、往上滚出现；
+// 点汉堡从左边滑出抽屉，盖住页面，背后一层半透明黑；点外面或按 Esc 关上。
+import { LINKS } from '../consts';
+import { getNotes, getPosts, getProjects, projectHref } from '../posts';
+
+const posts = (await getPosts()).filter((p) => !p.isDraft).slice(0, 5);
+const notes = (await getNotes()).slice(0, 5);
+const projects = await getProjects();
+const links = LINKS.filter((l) => l.href);
+
+const path = Astro.url.pathname;
+const here = path === '/' ? 'home' : path.startsWith('/blog/') ? 'writing' : path.startsWith('/notes') ? 'notes' : path.startsWith('/projects/') ? 'projects' : '';
+
+// outline icons on a 24px grid, drawn with currentColor
+const icon = {
+	home: 'M5 12l-2 0l9-9l9 9l-2 0 M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7 M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6',
+	writing: 'M14 3v4a1 1 0 0 0 1 1h4 M17 21h-10a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z M9 9h1 M9 13h6 M9 17h6',
+	notes: 'M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-11a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1m3 0v18 M13 8h2 M13 12h2',
+	projects: 'M9 3h6 M10 9h4 M10 3v6l-4 11a.7 .7 0 0 0 .5 1h11a.7 .7 0 0 0 .5-1l-4-11v-6',
+};
+---
+
+<div class="headroom">
+	<header class="bar">
+		<button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drawer">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+		</button>
+		<a class="brand" href="/">Zhaoqing Tan</a>
+		<button class="mode" type="button" aria-label="Switch light or dark">
+			<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1-8.313-12.454z" /></svg>
+			<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M3 12h1m8-9v1m8 8h1m-9 8v1m-6.4-15.4l.7 .7m12.1-.7l-.7 .7m0 11.4l.7 .7m-12.1-.7l-.7 .7" /></svg>
+		</button>
+	</header>
+</div>
+
+<div class="scrim" hidden></div>
+<nav class="drawer" id="drawer" aria-label="Site" inert>
+	<a class:list={['item', { on: here === 'home' }]} href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon.home} /></svg>Home</a>
+
+	<a class:list={['item', { on: here === 'writing' }]} href="/#writing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon.writing} /></svg>Writing</a>
+	{posts.map((p) => <a class="sub" href={`/blog/${p.id}/`}>{p.data.title}</a>)}
+
+	<a class:list={['item', { on: here === 'notes' }]} href="/notes/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon.notes} /></svg>Notes</a>
+	{notes.map((n) => <a class="sub" href={`/notes/${n.id}/`}>{n.data.title}</a>)}
+
+	<a class:list={['item', { on: here === 'projects' }]} href="/#projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon.projects} /></svg>Projects</a>
+	{projects.map((p) => <a class="sub" href={projectHref(p)}>{p.data.title}</a>)}
+
+	{links.length > 0 && <hr />}
+	{links.map((l) => <a class="minor" href={l.href}>{l.label}</a>)}
+</nav>
+
+<script>
+	const root = document.documentElement;
+	const head = document.querySelector<HTMLElement>('.headroom')!;
+	const btn = document.querySelector<HTMLButtonElement>('.menu-btn')!;
+	const drawer = document.querySelector<HTMLElement>('.drawer')!;
+	const scrim = document.querySelector<HTMLElement>('.scrim')!;
+
+	// light / dark: follows the system until you pick one; remembered in this browser
+	const isDark = () => (root.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+	document.querySelector('.bar .mode')!.addEventListener('click', () => {
+		const next = isDark() ? 'light' : 'dark';
+		root.dataset.theme = next;
+		try { localStorage.setItem('theme', next); } catch {}
+	});
+
+	// headroom: hide while reading down, come back when scrolling up.
+	// body.bar-away lets other fixed things (the contents line) move up with it.
+	let last = scrollY;
+	addEventListener('scroll', () => {
+		const y = scrollY;
+		if (Math.abs(y - last) < 6) return;
+		const away = y > last && y > 64 && !document.body.classList.contains('drawer-open');
+		head.classList.toggle('away', away);
+		document.body.classList.toggle('bar-away', away);
+		last = y;
+	}, { passive: true });
+
+	// drawer
+	const open = (yes: boolean) => {
+		document.body.classList.toggle('drawer-open', yes);
+		btn.setAttribute('aria-expanded', String(yes));
+		drawer.inert = !yes;
+		if (yes) {
+			scrim.hidden = false;
+			requestAnimationFrame(() => scrim.classList.add('on'));
+			drawer.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+		} else {
+			scrim.classList.remove('on');
+			setTimeout(() => { if (!document.body.classList.contains('drawer-open')) scrim.hidden = true; }, 230);
+			btn.focus({ preventScroll: true });
+		}
+	};
+	btn.addEventListener('click', () => open(!document.body.classList.contains('drawer-open')));
+	scrim.addEventListener('click', () => open(false));
+	addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) open(false); });
+</script>

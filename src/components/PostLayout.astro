@@ -1,0 +1,190 @@
+---
+// 一篇文章的页面。Writing（/blog/）和 Notes（/notes/）共用它。
+import { render } from 'astro:content';
+import BaseHead from './BaseHead.astro';
+import Bar from './Bar.astro';
+import { getProjects, langOf, LOCALE, projectHref, type Note, type Post } from '../posts';
+
+interface Props {
+	post: Post | Note;
+	// the default (listed) version of this piece; differs from post when post is the original of a translation
+	main?: Post | Note;
+	section: 'writing' | 'notes';
+}
+
+const { post, section } = Astro.props;
+const main = Astro.props.main ?? post;
+const lang = langOf(post);
+const loc = LOCALE[lang];
+const tags = post.data.tags ?? [];
+const { title, pubDate, updatedDate } = post.data;
+const { Content, headings } = await render(post);
+// Notes 可以不写 description，就用正文开头一段
+const description = post.data.description || (post.body ?? '').replace(/[#>*_`\[\]()!-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90);
+const project = main.data.project ? (await getProjects()).find((p) => p.id === main.data.project) : undefined;
+const toc = headings.filter((h) => h.depth === 2);
+// translation: the listed version links to its original and back
+const base = `/${section === 'notes' ? 'notes' : 'blog'}/${main.id}/`;
+const original = main.original;
+const onOriginal = Boolean(original) && post.id !== main.id;
+const originalUrl = original ? `${base}${original.lang}/` : '';
+const day = (d: Date) => d.toLocaleDateString(loc.date, { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<html lang={loc.html}>
+	<head>
+		<BaseHead title={`${title} — Zhaoqing Tan`} description={description} type="article" />
+		{original && (
+			<>
+				<link rel="alternate" hreflang={LOCALE[langOf(main)].html} href={new URL(base, Astro.site)} />
+				<link rel="alternate" hreflang={LOCALE[original.lang].html} href={new URL(originalUrl, Astro.site)} />
+			</>
+		)}
+		<style>
+			.meta { display: block; margin-bottom: 10px; }
+			/* translation note above the date: one quiet line */
+			.version { display: block; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+			.version a { margin-left: 0.4em; }
+			h1 { font-size: 32px; line-height: 1.22; font-weight: 400; letter-spacing: -0.01em; margin: 0 0 44px; }
+			article :global(h2) { font-size: inherit; font-weight: 700; margin: 48px 0 6px; }
+			article :global(h3) { font-size: inherit; font-weight: 400; font-style: italic; margin: 32px 0 4px; }
+			article :global(ul), article :global(ol) { padding-left: 1.2em; margin: 0 0 18px; }
+			article :global(li) { margin-bottom: 4px; }
+			.project { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule); }
+			.project a + a { margin-left: 1.1em; }
+			.end { margin-top: 80px; }
+			@media (max-width: 560px) { h1 { font-size: 28px; } }
+
+			/* Chinese text: a little smaller, a little more air between lines */
+			.zh article { font-size: 18px; line-height: 1.9; }
+			.zh h1 { letter-spacing: 0.02em; }
+			/* German: long compound words, let the browser hyphenate */
+			.de article { hyphens: auto; -webkit-hyphens: auto; }
+			.meta .tag { margin-left: 0.5em; }
+			.meta .tag::before { content: '#'; color: var(--link); }
+
+			/*
+			 * Contents rail, wide screens only, fixed to the left edge.
+			 * At rest it is one hairline with a small tick per section, ticks spaced by how
+			 * long each section is, so the line is a map of the whole post; a darker stretch
+			 * of the line shows how far you've read. Hovering anywhere in the left margin (or tabbing into it) fades
+			 * in the section titles; click one to jump there.
+			 */
+			article :global(h2) { scroll-margin-top: 76px; }
+			.rail { display: none; }
+			@media (min-width: 1100px) {
+				/* like LessWrong, the whole left margin is the hover zone, not just the thin line:
+				   from under the top bar to the bottom, reaching to about 24px short of the text.
+				   When the top bar slides away the rail slides up with it (body.bar-away). */
+				.rail {
+					display: block; position: fixed; z-index: 5;
+					left: 0; top: 64px; bottom: 0; width: calc(50vw - 375px);
+					padding: 32px 16px 56px 26px;
+					transition: top 0.2s ease-in-out;
+				}
+				:global(.bar-away) .rail { top: 0; }
+				.rail::before {
+					/* a soft panel behind the titles, so they stay readable over anything */
+					content: ''; position: absolute; inset: 0; pointer-events: none;
+					background: linear-gradient(to right, var(--bg) 75%, transparent);
+					opacity: 0; transition: opacity 0.2s;
+				}
+				.rail:hover::before, .rail:focus-within::before { opacity: 1; }
+				.rail .track, .rail .read { position: absolute; left: 26px; top: 32px; width: 1px; }
+				.rail .track { bottom: 56px; background: var(--rule); }
+				.rail .read { height: 0; background: var(--mute); }
+				.rail ol { position: relative; display: flex; flex-direction: column; height: 100%; margin: 0; padding: 0; list-style: none; }
+				/* min-height stays at the title's height (titles take up space even while hidden),
+				   so short sections never make two titles overlap, and nothing jumps on hover */
+				.rail li { flex: 1 1 0; position: relative; }
+				.rail li::before {
+					content: ''; position: absolute; left: -2px; top: 0.55em; width: 5px; height: 1px;
+					background: var(--link); transition: background 0.2s;
+				}
+				.rail li.past::before { background: var(--mute); }
+				.rail li.on::before { background: var(--fg); width: 7px; left: -3px; }
+				.rail a {
+					position: relative; display: block; padding: 0 0 6px 18px;
+					font: 400 13px/1.3 var(--sans); letter-spacing: 0.01em; color: var(--mute);
+					text-decoration: none; text-wrap: pretty;
+					opacity: 0; transform: translateX(-6px); pointer-events: none;
+					transition: opacity 0.18s, transform 0.18s, color 0.15s;
+				}
+				.rail:hover a, .rail:focus-within a { opacity: 1; transform: none; pointer-events: auto; }
+				.rail a:hover, .rail li.on a { color: var(--fg); }
+				.rail li.top a { color: var(--fg); font-weight: 600; }
+				@media (prefers-reduced-motion: reduce) { .rail, .rail a, .rail::before { transition: none; } }
+			}
+		</style>
+	</head>
+	<body class={lang}>
+		<Bar />
+		<main class="wrap">
+			<article>
+				{original && !onOriginal && (
+					<p class="version small">Translated from {LOCALE[original.lang].name}.<a href={originalUrl} hreflang={LOCALE[original.lang].html}>See the original →</a></p>
+				)}
+				{onOriginal && (
+					<p class="version small">{LOCALE[lang].isOriginal}<a href={base} hreflang="en" lang="en">Read in English →</a></p>
+				)}
+				<span class="meta small">
+					{day(pubDate)}{updatedDate && <> · {loc.updated} {day(updatedDate)}</>}{post.isDraft && <> · draft</>}{tags.map((t) => <span class="tag">{t}</span>)}
+				</span>
+				<h1>{title}</h1>
+				<Content />
+			</article>
+			{toc.length >= 3 && (
+				<nav class="rail" aria-label="Contents">
+					<span class="track"></span><span class="read"></span>
+					<ol>
+						<li class="top"><a href="#">{title}</a></li>
+						{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+					</ol>
+				</nav>
+			)}
+			<script>
+				// Rail: space ticks by section length, mark the section being read, fill the line to the reading point.
+				const rail = document.querySelector<HTMLElement>('.rail');
+				const article = document.querySelector('article');
+				if (rail && article) {
+					const items = [...rail.querySelectorAll<HTMLLIElement>('li')];
+					const heads = items.slice(1).map((li) => document.getElementById(decodeURIComponent(li.querySelector('a')!.hash.slice(1))));
+					const read = rail.querySelector<HTMLElement>('.read')!;
+					const track = rail.querySelector<HTMLElement>('.track')!;
+					const pageY = (el: Element) => el.getBoundingClientRect().top + scrollY;
+					let starts: number[] = [], end = 0;
+
+					const layout = () => {
+						// item 0 covers the post's opening (title to first heading); each other item covers its section
+						starts = [pageY(article), ...heads.map((h) => (h ? pageY(h) : 0))];
+						end = pageY(article) + article.offsetHeight;
+						items.forEach((li, i) => { li.style.flexGrow = String(Math.max(1, (starts[i + 1] ?? end) - starts[i])); });
+						update();
+					};
+					const update = () => {
+						const y = scrollY + innerHeight * 0.3;
+						let cur = 0;
+						starts.forEach((s, i) => { if (s <= y) cur = i; });
+						items.forEach((li, i) => { li.classList.toggle('on', i === cur); li.classList.toggle('past', i < cur); });
+						const f = Math.min(1, Math.max(0, (y - starts[0]) / Math.max(1, end - starts[0])));
+						read.style.height = `${f * track.offsetHeight}px`;
+					};
+
+					layout();
+					addEventListener('scroll', update, { passive: true });
+					rail.addEventListener('transitionend', (e) => { if (e.propertyName === 'top') update(); }); // the rail grows when the bar slides away
+					addEventListener('resize', layout);
+					addEventListener('load', layout); // images and fonts can shift section lengths
+				}
+			</script>
+			{project && (
+				<p class="project small">
+					Project: <a href={projectHref(project)}>{project.data.title}</a>
+					<a href={project.data.demo}>Live demo →</a>
+					{project.data.code && <a href={project.data.code}>Code →</a>}
+				</p>
+			)}
+			<p class="end small">{section === 'notes' ? <a href="/notes/">← All notes</a> : <a href="/#writing">← All writing</a>}</p>
+		</main>
+	</body>
+</html>

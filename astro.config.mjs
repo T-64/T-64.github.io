@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-	site: 'https://t-64.github.io',
+	site: 'https://zhaoqingtan.de',
 	integrations: [mdx(), sitemap()],
 	markdown: {
 		shikiConfig: {
