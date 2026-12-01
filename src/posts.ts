@@ -62,7 +62,7 @@ export async function getProjects() {
 	return (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 }
 
-// 项目在本站的落点：direct 的直接去 demo，其余去 /projects/<名字>/
-export const projectHref = (p: Project) => (p.data.direct ? p.data.demo : `/projects/${p.id}/`);
+// 点项目就直接进 demo，没有中间的介绍页
+export const projectHref = (p: Project) => p.data.demo;
 
 export type Project = Awaited<ReturnType<typeof getProjects>>[number];

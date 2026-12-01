@@ -3,7 +3,6 @@ title: "Deutsch Daily"
 summary: "A daily German news briefing in simple language, with an archive of past episodes."
 demo: "https://demo.zhaoqingtan.de/deutsch-daily/"
 order: 1
-direct: true
 ---
 
 Each weekday brings a short set of German news stories written in simple language, about 6–11 minutes in total. Past days are kept in an archive grouped by month.

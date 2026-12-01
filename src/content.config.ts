@@ -23,7 +23,6 @@ const projectSchema = z.object({
 	code: z.string().url().optional(),
 	codeSoon: z.boolean().default(false), // 代码还没公开：项目页显示灰色的 "Code coming soon"
 	order: z.number().default(0), // 首页排序，小的在前
-	direct: z.boolean().default(false), // true：首页直接链到 demo，不生成项目页
 });
 
 // 已发布：src/content/blog/（进 Git，公开）

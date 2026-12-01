@@ -1,70 +1,25 @@
 ---
-import { render } from 'astro:content';
-import Bar from '../../components/Bar.astro';
-import BaseHead from '../../components/BaseHead.astro';
-import { getPosts, getProjects, type Project } from '../../posts';
+// 以前每个项目有一页介绍；现在点项目就直接进 demo。
+// 这些地址留着只做转发，免得旧链接（别人收藏的、搜索结果里的）打不开。
+import { getProjects, type Project } from '../../posts';
 
 export async function getStaticPaths() {
 	const projects = await getProjects();
-	return projects.filter((p) => !p.data.direct).map((p) => ({ params: { slug: p.id }, props: p }));
+	return projects.map((p) => ({ params: { slug: p.id }, props: p }));
 }
-type Props = Project;
 
-const project = Astro.props;
-const { title, summary, demo, code, codeSoon } = project.data;
-const { Content } = await render(project);
-const related = (await getPosts()).filter((p) => p.data.project === project.id);
-const month = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+const { data } = Astro.props as Project;
 ---
 
 <html lang="en">
 	<head>
-		<BaseHead title={`${title} — Zhaoqing Tan`} description={summary} />
-		<style>
-			.meta { display: block; margin-bottom: 10px; }
-			h1 { font-size: 32px; line-height: 1.22; font-weight: 400; letter-spacing: -0.01em; margin: 0 0 18px; }
-			.lede { color: var(--mute); margin-bottom: 22px; }
-			.go { margin: 0 0 44px; }
-			.go a + a, .go .soon { margin-left: 1.1em; }
-			.go .soon { font-style: italic; }
-			h2 { font-size: inherit; font-weight: 400; font-style: italic; margin: 64px 0 12px; color: var(--mute); }
-			ul { list-style: none; margin: 0; padding: 0; }
-			li { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 4px 0; }
-			li .small { white-space: nowrap; }
-			.end { margin-top: 80px; }
-			@media (max-width: 560px) { h1 { font-size: 28px; } }
-		</style>
+		<meta charset="utf-8" />
+		<title>{data.title} — Zhaoqing Tan</title>
+		<meta http-equiv="refresh" content={`0; url=${data.demo}`} />
+		<link rel="canonical" href={data.demo} />
+		<meta name="robots" content="noindex" />
 	</head>
 	<body>
-		<Bar />
-		<main class="wrap">
-			<article>
-				<span class="meta small">Project</span>
-				<h1>{title}</h1>
-				<p class="lede">{summary}</p>
-				<p class="go">
-					<a href={demo}>Live demo →</a>
-					{code && <a href={code}>Code →</a>}
-					{!code && codeSoon && <span class="soon small">Code coming soon</span>}
-				</p>
-				<Content />
-			</article>
-
-			{related.length > 0 && (
-				<>
-					<h2>Writing about this</h2>
-					<ul>
-						{related.map((p) => (
-							<li>
-								<a href={`/blog/${p.id}/`}>{p.data.title}</a>
-								<span class="small">{month(p.data.pubDate)}</span>
-							</li>
-						))}
-					</ul>
-				</>
-			)}
-
-			<p class="end small"><a href="/#projects">← All projects</a></p>
-		</main>
+		<p><a href={data.demo}>{data.title} demo →</a></p>
 	</body>
 </html>

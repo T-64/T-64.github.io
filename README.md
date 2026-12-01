@@ -68,7 +68,20 @@ npm run translate -- 网址名 ~/路径/英文译文.md
 
 ## 加一个项目
 
-项目只放能演示的。在 `src/content/projects/` 新建 `名字.md`，字段说明见 `src/content.config.ts`（title、summary、demo、code、order、direct）。`direct: true` 表示首页直接链到 demo，不生成单独的项目页。
+项目只放能演示的，首页点项目名就直接进 demo，没有介绍页。在 `src/content/projects/` 新建 `名字.md`：
+
+```md
+---
+title: "名字"
+summary: "一句话（现在不显示，留着备用）"
+demo: "https://demo.zhaoqingtan.de/名字/"
+code: "https://github.com/T-64/名字"   # 可选：首页这一行右边会出现淡淡的 code 链接，鼠标指上去才变清楚
+codeSoon: true                          # 可选：还没开源时写这个，显示 "code coming soon"
+order: 4
+---
+```
+
+正文写了也不会显示。旧的 `/projects/名字/` 地址会自动跳到 demo。
 
 ## 注意
 
