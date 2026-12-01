@@ -68,7 +68,7 @@ npm run translate -- 网址名 ~/路径/英文译文.md
 
 ## 加一个项目
 
-项目只放能演示的。在 `src/content/projects/` 新建 `名字.md`，字段说明见 `src/content.config.ts`。`direct: true` 表示首页直接链到 demo，不生成单独的项目页。
+项目只放能演示的。在 `src/content/projects/` 新建 `名字.md`，字段说明见 `src/content.config.ts`（title、summary、demo、code、order、direct）。`direct: true` 表示首页直接链到 demo，不生成单独的项目页。
 
 ## 注意
 

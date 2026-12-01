@@ -1,7 +1,6 @@
 ---
 title: "Receipt Lens"
 summary: "Paper receipts in; a ledger, price comparisons and German vocabulary out."
-kind: "Finance"
 demo: "https://demo.zhaoqingtan.de/receipt-lens/"
 order: 3
 ---

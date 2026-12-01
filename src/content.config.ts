@@ -19,7 +19,6 @@ const schema = z.object({
 const projectSchema = z.object({
 	title: z.string(),
 	summary: z.string(),          // 一句话，项目页标题下和分享卡片里显示
-	kind: z.string(),             // 首页列表右侧的灰色小字，例如 Language、Agent
 	demo: z.string().url(),       // 必填：这里只放能演示的项目
 	code: z.string().url().optional(),
 	order: z.number().default(0), // 首页排序，小的在前

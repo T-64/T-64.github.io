@@ -59,7 +59,6 @@ const month = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year:
 						{projects.map((p) => (
 							<li>
 								<a href={projectHref(p)}>{p.data.title}</a>
-								<span class="small">{p.data.kind}</span>
 							</li>
 						))}
 					</ul>

@@ -11,7 +11,7 @@ export async function getStaticPaths() {
 type Props = Project;
 
 const project = Astro.props;
-const { title, summary, kind, demo, code } = project.data;
+const { title, summary, demo, code } = project.data;
 const { Content } = await render(project);
 const related = (await getPosts()).filter((p) => p.data.project === project.id);
 const month = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
@@ -38,7 +38,7 @@ const month = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year:
 		<Bar />
 		<main class="wrap">
 			<article>
-				<span class="meta small">Project · {kind}</span>
+				<span class="meta small">Project</span>
 				<h1>{title}</h1>
 				<p class="lede">{summary}</p>
 				<p class="go">

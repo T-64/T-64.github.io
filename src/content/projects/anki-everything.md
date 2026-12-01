@@ -1,7 +1,6 @@
 ---
 title: "Anki Everything"
 summary: "Photograph anything and get one Anki card that teaches it: a vision model drafts the card, you check it, it lands in AnkiDroid."
-kind: "Language"
 demo: "https://demo.zhaoqingtan.de/anki-everything/"
 code: "https://github.com/T-64/anki-everything"
 order: 2

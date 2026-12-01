@@ -1,7 +1,6 @@
 ---
 title: "Deutsch Daily"
 summary: "A daily German news briefing in simple language, with an archive of past episodes."
-kind: "Language"
 demo: "https://demo.zhaoqingtan.de/deutsch-daily/"
 order: 1
 direct: true
