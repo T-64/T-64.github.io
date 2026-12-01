@@ -21,6 +21,7 @@ const projectSchema = z.object({
 	summary: z.string(),          // 一句话，项目页标题下和分享卡片里显示
 	demo: z.string().url(),       // 必填：这里只放能演示的项目
 	code: z.string().url().optional(),
+	codeSoon: z.boolean().default(false), // 代码还没公开：项目页显示灰色的 "Code coming soon"
 	order: z.number().default(0), // 首页排序，小的在前
 	direct: z.boolean().default(false), // true：首页直接链到 demo，不生成项目页
 });

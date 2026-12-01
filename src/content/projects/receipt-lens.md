@@ -3,6 +3,7 @@ title: "Receipt Lens"
 summary: "Paper receipts in; a ledger, price comparisons and German vocabulary out."
 demo: "https://demo.zhaoqingtan.de/receipt-lens/"
 order: 3
+codeSoon: true
 ---
 
 I wanted to know what my first month in Germany actually cost. You photograph a receipt; a vision model reads every line; the app checks the numbers, books it to the right expense and turns the product names into German words to learn.

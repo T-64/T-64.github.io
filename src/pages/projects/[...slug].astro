@@ -11,7 +11,7 @@ export async function getStaticPaths() {
 type Props = Project;
 
 const project = Astro.props;
-const { title, summary, demo, code } = project.data;
+const { title, summary, demo, code, codeSoon } = project.data;
 const { Content } = await render(project);
 const related = (await getPosts()).filter((p) => p.data.project === project.id);
 const month = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
@@ -25,7 +25,8 @@ const month = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year:
 			h1 { font-size: 32px; line-height: 1.22; font-weight: 400; letter-spacing: -0.01em; margin: 0 0 18px; }
 			.lede { color: var(--mute); margin-bottom: 22px; }
 			.go { margin: 0 0 44px; }
-			.go a + a { margin-left: 1.1em; }
+			.go a + a, .go .soon { margin-left: 1.1em; }
+			.go .soon { font-style: italic; }
 			h2 { font-size: inherit; font-weight: 400; font-style: italic; margin: 64px 0 12px; color: var(--mute); }
 			ul { list-style: none; margin: 0; padding: 0; }
 			li { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 4px 0; }
@@ -44,6 +45,7 @@ const month = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year:
 				<p class="go">
 					<a href={demo}>Live demo →</a>
 					{code && <a href={code}>Code →</a>}
+					{!code && codeSoon && <span class="soon small">Code coming soon</span>}
 				</p>
 				<Content />
 			</article>
