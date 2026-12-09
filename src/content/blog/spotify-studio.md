@@ -198,4 +198,4 @@ If you'd like rundown to do something else, [open an issue](https://github.com/T
 
 ---
 
-*Corrections are welcome via [email](mailto:zhaoqing.tan@outlook.com). If you work on Studio and I got a detail wrong, let me know and I'll update the post.*
+*Corrections are welcome via [email](mailto:hi@zhaoqingtan.de). If you work on Studio and I got a detail wrong, let me know and I'll update the post.*

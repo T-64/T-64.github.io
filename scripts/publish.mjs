@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 // 把一篇写好的 Markdown 放进网站，并在本地打开预览。不会推送，推送用 npm run ship。
 //
-//   npm run note -- ~/路径/想法.md     → Notes（/notes/，写给自己的，任何话题、任何语言）
 //   npm run post -- ~/路径/文章.md     → Writing（/blog/，首页列表）
 //
 // 原文件不动，只复制一份进来。Markdown 不需要 frontmatter：
 // 第一行 "# 标题" 会当作标题，日期用今天。网址名默认取文件名（英文时）或今天日期。
-// 想自己定网址名：npm run note -- 文件.md --slug my-name
+// 想自己定网址名：npm run post -- 文件.md --slug my-name
 // 语言自动判断；标签可以在原文开头写 frontmatter：tags: [german, cooking]
 
 import { execSync, spawnSync } from 'node:child_process';
@@ -14,9 +13,9 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, extname, join, resolve } from 'node:path';
 
 const [kind, file, ...rest] = process.argv.slice(2);
-const target = { note: { dir: 'src/content/notes', url: 'notes', label: 'Notes' }, post: { dir: 'src/content/blog', url: 'blog', label: 'Writing' } }[kind];
+const target = { post: { dir: 'src/content/blog', url: 'blog', label: 'Writing' } }[kind];
 if (!target || !file) {
-	console.log('用法：npm run note -- 文件.md   或   npm run post -- 文件.md');
+	console.log('用法：npm run post -- 文件.md');
 	process.exit(1);
 }
 const src = resolve(file.replace(/^~(?=\/)/, process.env.HOME));

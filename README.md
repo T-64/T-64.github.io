@@ -18,8 +18,7 @@ cd ~/code/website && nvm use
 1. **放进来并预览**（原文件不动，只复制一份进网站）
 
    ```bash
-   npm run note -- ~/路径/想法.md        # Notes：写给自己的，任何话题、任何语言 → /notes/
-   npm run post -- ~/路径/my-post.md     # Writing：技术文章，上首页列表 → /blog/
+   npm run post -- ~/路径/my-post.md     # 技术文章，上首页 Writing 列表 → /blog/
    ```
 
    浏览器会自动打开本地预览。要改字就直接改它打印出来的那个文件，预览自动刷新。不想要了就把那个文件移到废纸篓。
@@ -32,25 +31,17 @@ cd ~/code/website && nvm use
 
    它会列出要公开的改动，问你 y/N，确认后 commit + push。一两分钟后上线。
 
-> Writing 的文章还需要一句简介，在原文开头加：
+> 文章还需要一句简介，在原文开头加：
 > ```
 > ---
 > description: "一句话简介"
 > ---
 > ```
-> Notes 不用。网址名默认取英文文件名，中文文件名就用日期；想自己定：`npm run note -- 文件.md --slug my-name`。
-
-### 两类文章的区别
-
-| | Writing | Notes |
-|---|---|---|
-| 放哪 | `src/content/blog/` | `src/content/notes/` |
-| 首页 | 列在 Writing 下 | 不列，只在底部和左上角菜单里有入口 |
-| 写给谁 | 别人：招聘方、同行 | 自己：想法、学德语、做菜…… |
+> 网址名默认取英文文件名，中文文件名就用日期；想自己定：`npm run post -- 文件.md --slug my-name`。
 
 ### 语言和标签
 
-两栏都不按语言分。每篇的语言自动判断（中文为主→中文排版，德文→德文日期和断字），判断错了就在开头写 `lang: zh` / `en` / `de`。话题用标签：`tags: [german, cooking]`，目前显示在文章页的日期后面；某个标签攒到三四篇再给它开页面。
+每篇的语言自动判断（中文为主→中文排版，德文→德文日期和断字），判断错了就在开头写 `lang: zh` / `en` / `de`。话题用标签：`tags: [german, cooking]`，目前显示在文章页的日期后面；某个标签攒到三四篇再给它开页面。
 
 ### 翻译
 
@@ -60,7 +51,7 @@ cd ~/code/website && nvm use
 npm run translate -- 网址名 ~/路径/英文译文.md
 ```
 
-网址名就是文章网址最后那段（例如 `/notes/2026-11-30/` 里的 `2026-11-30`）。它会把原文挪到 `zh/`（或 `de/`）子文件夹，译文放在原来的位置；日期、标签从原文抄过来。原文的网址变成 `/notes/2026-11-30/zh/`，英文版保持原来的网址。然后照常 `npm run ship`。
+网址名就是文章网址最后那段（例如 `/blog/my-post/` 里的 `my-post`）。它会把原文挪到 `zh/`（或 `de/`）子文件夹，译文放在原来的位置；日期、标签从原文抄过来。原文的网址变成 `/blog/my-post/zh/`，英文版保持原来的网址。然后照常 `npm run ship`。
 
 ### 草稿（可选）
 
@@ -85,5 +76,5 @@ order: 4
 
 ## 注意
 
-- 进了 `src/content/blog/` 或 `src/content/notes/` 并 push 的内容会留在公开的 Git 历史里，之后删除文件也无法从历史中抹掉。没定稿的东西只放 `drafts/`。
+- 进了 `src/content/blog/` 并 push 的内容会留在公开的 Git 历史里，之后删除文件也无法从历史中抹掉。没定稿的东西只放 `drafts/`。
 - 需要 Node ≥ 22.23（`.nvmrc` 指定 24）。

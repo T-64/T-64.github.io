@@ -6,10 +6,16 @@ export const SITE_DESCRIPTION =
 	'Zhaoqing Tan studies information technology in Stuttgart and writes about how AI agents are built.';
 
 export const LINKS: { label: string; href: string }[] = [
-	{ label: 'Email', href: 'mailto:zhaoqing.tan@outlook.com' },
+	{ label: 'Email', href: 'mailto:hi@zhaoqingtan.de' },
 	{ label: 'GitHub', href: 'https://github.com/T-64' },
 	{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/zhaoqing-tan-a10471435/' },
 	{ label: 'CV', href: '' }, // 例如把 PDF 放进 public/cv.pdf，再填 '/cv.pdf'
+];
+
+// 顶栏右边的链接
+export const NAV: { label: string; href: string }[] = [
+	{ label: 'Writing', href: '/#writing' },
+	{ label: 'Projects', href: '/#projects' },
 ];
 
 // 主页底部落款

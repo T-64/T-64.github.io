@@ -1,3 +1,7 @@
+## Design
+
+Before changing any styles or layout, read `DESIGN.md` and follow it.
+
 ## Development
 
 When starting the dev server, use background mode:

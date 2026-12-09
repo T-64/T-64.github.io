@@ -19,7 +19,7 @@ console.log(status.split('\n').map((l) => '  ' + l).join('\n'));
 // 新增的文章当 commit 信息
 const added = status
 	.split('\n')
-	.filter((l) => /^(\?\?|A )/.test(l) && /src\/content\/(notes|blog)\/.+\.mdx?$/.test(l))
+	.filter((l) => /^(\?\?|A )/.test(l) && /src\/content\/blog\/.+\.mdx?$/.test(l))
 	.map((l) => l.slice(3).split('/').pop().replace(/\.mdx?$/, ''));
 const message = added.length ? `Publish: ${added.join(', ')}` : 'Update site';
 

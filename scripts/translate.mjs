@@ -4,8 +4,8 @@
 //   npm run translate -- 网址名 ~/路径/英文译文.md
 //
 // 做两件事：
-//   1. 把原文挪进语言子文件夹，例如 src/content/notes/my-note.md → src/content/notes/zh/my-note.md
-//      （原文的网址变成 /notes/my-note/zh/，页面顶部写"这是原文 · Read in English →"）
+//   1. 把原文挪进语言子文件夹，例如 src/content/blog/my-post.md → src/content/blog/zh/my-post.md
+//      （原文的网址变成 /blog/my-post/zh/，页面顶部写"这是原文 · Read in English →"）
 //   2. 译文放在原来的位置，成为默认显示的版本，顶部写"Translated from Chinese. See the original →"
 // 日期、标签、项目等从原文抄过来；译文里第一行 "# 标题" 当作英文标题。不会推送。
 
@@ -15,7 +15,7 @@ import { join, resolve } from 'node:path';
 
 const [slug, file] = process.argv.slice(2);
 if (!slug || !file) {
-	console.log('用法：npm run translate -- 网址名 英文译文.md\n网址名就是文章网址最后那段，例如 /notes/2026-11-30/ 里的 2026-11-30');
+	console.log('用法：npm run translate -- 网址名 英文译文.md\n网址名就是文章网址最后那段，例如 /blog/my-post/ 里的 my-post');
 	process.exit(1);
 }
 const root = resolve(import.meta.dirname, '..');
@@ -23,10 +23,10 @@ const src = resolve(file.replace(/^~(?=\/)/, process.env.HOME));
 if (!existsSync(src)) { console.error(`找不到译文：${src}`); process.exit(1); }
 
 // find the current version
-const where = [['notes', 'src/content/notes'], ['blog', 'src/content/blog'], ['blog', 'src/content/drafts']]
+const where = [['blog', 'src/content/blog'], ['blog', 'src/content/drafts']]
 	.map(([url, dir]) => ({ url, dir, path: join(root, dir, `${slug}.md`) }))
 	.find((c) => existsSync(c.path));
-if (!where) { console.error(`没找到 ${slug}.md（在 notes、blog、drafts 里都找过了）`); process.exit(1); }
+if (!where) { console.error(`没找到 ${slug}.md（在 blog、drafts 里都找过了）`); process.exit(1); }
 
 const parse = (text) => {
 	const fm = text.match(/^---\n([\s\S]*?)\n---\n?/);

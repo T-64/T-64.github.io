@@ -1,30 +1,30 @@
 ---
-// 一篇文章的页面。Writing（/blog/）和 Notes（/notes/）共用它。
+// 一篇文章的页面（/blog/）。
 import { render } from 'astro:content';
 import BaseHead from './BaseHead.astro';
 import Bar from './Bar.astro';
-import { getProjects, langOf, LOCALE, projectHref, type Note, type Post } from '../posts';
+import { NAV } from '../consts';
+import { getProjects, langOf, LOCALE, projectHref, type Post } from '../posts';
 
 interface Props {
-	post: Post | Note;
+	post: Post;
 	// the default (listed) version of this piece; differs from post when post is the original of a translation
-	main?: Post | Note;
-	section: 'writing' | 'notes';
+	main?: Post;
 }
 
-const { post, section } = Astro.props;
+const { post } = Astro.props;
 const main = Astro.props.main ?? post;
 const lang = langOf(post);
 const loc = LOCALE[lang];
 const tags = post.data.tags ?? [];
 const { title, pubDate, updatedDate } = post.data;
 const { Content, headings } = await render(post);
-// Notes 可以不写 description，就用正文开头一段
+// 没写 description 就用正文开头一段
 const description = post.data.description || (post.body ?? '').replace(/[#>*_`\[\]()!-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90);
 const project = main.data.project ? (await getProjects()).find((p) => p.id === main.data.project) : undefined;
 const toc = headings.filter((h) => h.depth === 2);
 // translation: the listed version links to its original and back
-const base = `/${section === 'notes' ? 'notes' : 'blog'}/${main.id}/`;
+const base = `/blog/${main.id}/`;
 const original = main.original;
 const onOriginal = Boolean(original) && post.id !== main.id;
 const originalUrl = original ? `${base}${original.lang}/` : '';
@@ -70,19 +70,17 @@ const day = (d: Date) => d.toLocaleDateString(loc.date, { day: 'numeric', month:
 			 * of the line shows how far you've read. Hovering anywhere in the left margin (or tabbing into it) fades
 			 * in the section titles; click one to jump there.
 			 */
-			article :global(h2) { scroll-margin-top: 76px; }
+			article :global(h2) { scroll-margin-top: 24px; }
 			.rail { display: none; }
 			@media (min-width: 1100px) {
 				/* like LessWrong, the whole left margin is the hover zone, not just the thin line:
-				   from under the top bar to the bottom, reaching to about 24px short of the text.
-				   When the top bar slides away the rail slides up with it (body.bar-away). */
+				   from the top to the bottom, reaching to about 24px short of the text.
+				   The top bar scrolls away with the page, so the rail starts level with the post's date. */
 				.rail {
 					display: block; position: fixed; z-index: 5;
-					left: 0; top: 64px; bottom: 0; width: calc(50vw - 375px);
-					padding: 32px 16px 56px 26px;
-					transition: top 0.2s ease-in-out;
+					left: 0; top: 0; bottom: 0; width: calc(50% - 375px);
+					padding: 134px 16px 56px 26px;
 				}
-				:global(.bar-away) .rail { top: 0; }
 				.rail::before {
 					/* a soft panel behind the titles, so they stay readable over anything */
 					content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -90,7 +88,7 @@ const day = (d: Date) => d.toLocaleDateString(loc.date, { day: 'numeric', month:
 					opacity: 0; transition: opacity 0.2s;
 				}
 				.rail:hover::before, .rail:focus-within::before { opacity: 1; }
-				.rail .track, .rail .read { position: absolute; left: 26px; top: 32px; width: 1px; }
+				.rail .track, .rail .read { position: absolute; left: 26px; top: 134px; width: 1px; }
 				.rail .track { bottom: 56px; background: var(--rule); }
 				.rail .read { height: 0; background: var(--mute); }
 				.rail ol { position: relative; display: flex; flex-direction: column; height: 100%; margin: 0; padding: 0; list-style: none; }
@@ -118,7 +116,7 @@ const day = (d: Date) => d.toLocaleDateString(loc.date, { day: 'numeric', month:
 		</style>
 	</head>
 	<body class={lang}>
-		<Bar />
+		<Bar section={NAV[0]} />
 		<main class="wrap">
 			<article>
 				{original && !onOriginal && (
@@ -172,7 +170,6 @@ const day = (d: Date) => d.toLocaleDateString(loc.date, { day: 'numeric', month:
 
 					layout();
 					addEventListener('scroll', update, { passive: true });
-					rail.addEventListener('transitionend', (e) => { if (e.propertyName === 'top') update(); }); // the rail grows when the bar slides away
 					addEventListener('resize', layout);
 					addEventListener('load', layout); // images and fonts can shift section lengths
 				}
@@ -184,7 +181,7 @@ const day = (d: Date) => d.toLocaleDateString(loc.date, { day: 'numeric', month:
 					{project.data.code && <a href={project.data.code}>Code →</a>}
 				</p>
 			)}
-			<p class="end small">{section === 'notes' ? <a href="/notes/">← All notes</a> : <a href="/#writing">← All writing</a>}</p>
+			<p class="end small"><a href="/#writing">← All writing</a></p>
 		</main>
 	</body>
 </html>

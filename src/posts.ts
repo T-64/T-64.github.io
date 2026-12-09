@@ -1,8 +1,8 @@
 import { getCollection } from 'astro:content';
 
 // 翻译：同一篇的另一种语言版本放在语言子文件夹里，文件名相同。
-//   src/content/notes/my-note.md      ← 默认显示的版本（通常是英文译文）  /notes/my-note/
-//   src/content/notes/zh/my-note.md   ← 原文                             /notes/my-note/zh/
+//   src/content/blog/my-post.md       ← 默认显示的版本（通常是英文译文）  /blog/my-post/
+//   src/content/blog/zh/my-post.md    ← 原文                             /blog/my-post/zh/
 // 列表里只出现默认版本；它的 .original 指向原文。
 const ALT = /^(zh|de|en)\/(.+)$/;
 function pair<T extends { id: string }>(entries: T[]) {
@@ -29,14 +29,6 @@ export async function getPosts() {
 }
 
 export type Post = Awaited<ReturnType<typeof getPosts>>[number];
-
-// Notes，新到旧
-export async function getNotes() {
-	return pair((await getCollection('notes')).map((p) => ({ ...p, isDraft: false })))
-		.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-}
-
-export type Note = Awaited<ReturnType<typeof getNotes>>[number];
 
 // 一篇的语言：frontmatter 写了就用，否则看正文猜
 export type Lang = 'zh' | 'en' | 'de';

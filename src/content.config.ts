@@ -42,10 +42,4 @@ const projects = defineCollection({
 	schema: projectSchema,
 });
 
-// Notes：src/content/notes/，写给自己的想法，什么话题、什么语言都行；不上首页列表，在 /notes/ 单独一页
-const notes = defineCollection({
-	loader: glob({ base: './src/content/notes', pattern: '**/*.{md,mdx}' }),
-	schema: schema.extend({ description: z.string().optional() }),
-});
-
-export const collections = { blog, drafts, projects, notes };
+export const collections = { blog, drafts, projects };
