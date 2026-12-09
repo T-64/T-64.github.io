@@ -45,7 +45,14 @@
 :root[data-theme="light"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
-html { overflow-x: clip; background: var(--bg); }
+/* scrollbar-gutter: short pages (no scrollbar) and long ones keep the column, and the name, in exactly the same place */
+html { overflow-x: clip; background: var(--bg); scrollbar-gutter: stable; -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* only greys, even for selection and keyboard focus */
+::selection { background: color-mix(in srgb, var(--fg) 16%, transparent); }
+:focus-visible { outline: 1px solid var(--fg); outline-offset: 3px; border-radius: 2px; }
+:target, h2[id] { scroll-margin-top: 32px; }
 
 body {
 	margin: 0;
@@ -56,7 +63,7 @@ body {
 	text-rendering: optimizeLegibility;
 }
 
-.wrap { max-width: calc(65ch + 44px); margin: 0 auto; padding: 64px 22px 120px; }
+.wrap { max-width: calc(65ch + 44px); margin: 0 auto; padding: 64px max(22px, env(safe-area-inset-right)) 120px max(22px, env(safe-area-inset-left)); }
 
 a {
 	color: inherit;
@@ -100,7 +107,7 @@ pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: norm
 
 /* ---------- top bar (src/components/Bar.astro): aligned to the text column, nothing but words ---------- */
 .bar {
-	max-width: calc(65ch + 44px); margin: 0 auto; padding: 18px 22px 0;
+	max-width: calc(65ch + 44px); margin: 0 auto; padding: 18px max(22px, env(safe-area-inset-right)) 0 max(22px, env(safe-area-inset-left));
 	display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
 .bar a { text-decoration: none; color: var(--mute); min-height: 44px; display: inline-flex; align-items: center; }

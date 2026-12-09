@@ -33,5 +33,6 @@ const path = Astro.url.pathname;
 		const next = isDark() ? 'light' : 'dark';
 		root.dataset.theme = next;
 		try { localStorage.setItem('theme', next); } catch {}
+		(window as any).setThemeColor?.();
 	});
 </script>

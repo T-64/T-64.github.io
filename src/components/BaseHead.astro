@@ -16,9 +16,18 @@ const { title, description, type = 'website' } = Astro.props;
 <script is:inline>
 	// apply the saved light/dark choice before the page paints, so there's no flash
 	try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+	// keep the phone's browser chrome the same colour as the page, also when the toggle overrides the system
+	window.setThemeColor = () => {
+		const t = document.documentElement.dataset.theme;
+		document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+			if (!m.dataset.media) m.dataset.media = m.media;
+			m.media = t ? (m.dataset.media.includes(t) ? 'all' : 'not all') : m.dataset.media;
+		});
+	};
+	document.addEventListener('DOMContentLoaded', window.setThemeColor);
 </script>
 <meta name="google-site-verification" content="wvh7bwXbFVD2XLYeO31o5i3fzYeUI-0tGqcW4qQ1ZiY" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#fbf9f4" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)" />
 <link rel="preload" href="/fonts/charter/charter_regular.woff2" as="font" type="font/woff2" crossorigin />

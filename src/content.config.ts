@@ -2,9 +2,14 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+// 标题、简介写在 frontmatter 里，不经过 Markdown 的弯引号转换；这里补上，和正文一致：' → ’，"…" → “…”
+const curly = (t: string) =>
+	t.replace(/(^|[\s(\[{—–-])'/g, '$1‘').replace(/'/g, '’').replace(/(^|[\s(\[{—–-])"/g, '$1“').replace(/"/g, '”');
+const text = z.string().transform(curly);
+
 const schema = z.object({
-	title: z.string(),
-	description: z.string(),
+	title: text,
+	description: text,
 	pubDate: z.coerce.date(),
 	updatedDate: z.coerce.date().optional(),
 	// 相关项目：填 src/content/projects/ 里的文件名（不带 .md），文末会出现 Demo / Code 链接
@@ -17,7 +22,7 @@ const schema = z.object({
 
 // 项目（只放能演示的）：src/content/projects/，每个一页（/projects/<文件名>/），首页 Projects 列表也从这里来
 const projectSchema = z.object({
-	title: z.string(),
+	title: text,
 	summary: z.string(),          // 一句话，项目页标题下和分享卡片里显示
 	demo: z.string().url(),       // 必填：这里只放能演示的项目
 	code: z.string().url().optional(),
