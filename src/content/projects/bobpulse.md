@@ -6,7 +6,7 @@ code: "https://github.com/T-64/bobpulse"
 order: 5
 ---
 
-A daily radar for 14 Agentic AI projects and protocols, built by three of us in one afternoon at the IBM × TWT Bobathon in December 2026, where it took first place. It counts papers, new repositories, downloads and Hacker News stories, compares each project with its own last seven days, and then has an AI agent open the evidence to check that it's real. [How the day went](/blog/bobathon/).
+A daily radar for 14 Agentic AI projects and protocols, built by three of us in one afternoon at the IBM × TWT Bobathon in December 2026, where it took first place. It counts papers, new repositories, downloads and Hacker News stories, compares each project with its own last seven days, and then has an AI agent open the evidence to check that it's real.
 
 - **Each project against its own past.** A z-score per source against a 7-day baseline, so a small project rising beats a big one standing still. A rise seen by one source only is discounted.
 - **The formula scores, the agent checks.** IBM Bob runs headless, opens every evidence link, strikes empty repos and spam, and writes a reason for each one. It never changes a number, so the score is the same on every run.
